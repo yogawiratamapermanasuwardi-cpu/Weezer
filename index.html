@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Navigasi Multi Tujuan Surabaya</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Navigasi Multi Tujuan Surabaya</h1>
+    <p>Struktur Data dan Analisa Algoritma (EC234303) · Project 2</p>
+  </header>
+  <main>
+    <div id="map" aria-label="Peta Surabaya"></div>
+    <aside>
+      <h2>Cara pakai</h2>
+      <ol>
+        <li>Klik satu titik sebagai <b>titik jemput</b> (hijau).</li>
+        <li>Klik satu atau lebih titik sebagai <b>tujuan</b>. Angka = urutan klik Anda.</li>
+        <li>Pilih cara menjalankan rute.</li>
+      </ol>
+      <p id="status" class="status">Pilih titik jemput dulu.</p>
+      <div class="buttons">
+        <button id="btn-order" disabled>Sesuai Urutan</button>
+        <button id="btn-greedy" disabled>Otomatis (Greedy)</button>
+        <button id="btn-compare" disabled>Bandingkan</button>
+        <button id="btn-reset" class="ghost">Ulang</button>
+      </div>
+      <div id="result"></div>
+    </aside>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="graph.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
