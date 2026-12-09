@@ -13,7 +13,7 @@ const NODES = {
   royal:   { name: "Royal Plaza",         lat: -7.3125, lng: 112.7338 },
   cw:      { name: "Ciputra World",       lat: -7.2912, lng: 112.7197 },
   juanda:  { name: "Bandara Juanda",      lat: -7.3798, lng: 112.7869 },
-  purabaya:{ name: "Terminal Purabaya",   lat: -7.3513, lng: 112.7258 }
+  purbaya:{ name: "Terminal Purbaya",   lat: -7.3513, lng: 112.7258 }
 };
 
 // Jalan yang menghubungkan dua lokasi (graf tak berarah)
