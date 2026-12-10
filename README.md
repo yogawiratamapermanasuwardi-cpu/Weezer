@@ -5,8 +5,8 @@ Nama: Yoga Wiratama Permana Suwardi Putra
 
 Aplikasi web yang menerima satu titik jemput dan beberapa titik tujuan di peta Surabaya, lalu menampilkan rute kunjungan, urutan tujuan, jarak tiap ruas, dan jarak total. Mirip fitur multi tujuan pada Grab/Gojek.
 
-- **Demo (GitHub Pages):** `ISI_LINK_PAGES_ANDA`
-- **Video simulasi interaktif:** `ISI_LINK_VIDEO_ANDA`
+- **Demo (GitHub Pages):** `https://github.com/yogawiratamapermanasuwardi-cpu/Weezer`
+- **Video simulasi interaktif:** `https://drive.google.com/file/d/1P1N_j4pW0_eoVvE6mygSudfFdQg3y9vB/view?usp=sharing`
 
 ## Stack
 
