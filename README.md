@@ -1,12 +1,12 @@
-# Navigasi Multi Tujuan Surabaya
+# Weezer: Navigasi Multi Tujuan Surabaya
 
 Project 2 / EAS — Struktur Data dan Analisa Algoritma (EC234303)
 Nama: Yoga Wiratama Permana Suwardi Putra
 
 Aplikasi web yang menerima satu titik jemput dan beberapa titik tujuan di peta Surabaya, lalu menampilkan rute kunjungan, urutan tujuan, jarak tiap ruas, dan jarak total. Mirip fitur multi tujuan pada Grab/Gojek.
 
-- **Demo (GitHub Pages):** `https://yogawiratamapermanasuwardi-cpu.github.io/Weezer/`
-- **Video simulasi interaktif:** `https://drive.google.com/file/d/1hz4Lveh2nt2IRxpdmJd-EDOaxsQurh_J/view?usp=sharing`
+- **Demo (GitHub Pages):** `ISI_LINK_PAGES_ANDA`
+- **Video simulasi interaktif:** `ISI_LINK_VIDEO_ANDA`
 
 ## Stack
 

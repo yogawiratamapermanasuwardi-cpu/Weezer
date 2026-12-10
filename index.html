@@ -3,30 +3,53 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Navigasi Multi Tujuan Surabaya</title>
+  <title>Weezer</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <h1>Navigasi Multi Tujuan Surabaya</h1>
-    <p>Struktur Data dan Analisa Algoritma (EC234303) · Project 2</p>
+    <div class="brand">
+      <span class="logo">W</span>
+      <div>
+        <h1>Weezer</h1>
+        <p>Navigasi Multi Tujuan Surabaya</p>
+      </div>
+    </div>
+    <span class="chip">EC234303 · Project 2</span>
   </header>
   <main>
     <div id="map" aria-label="Peta Surabaya"></div>
     <aside>
-      <h2>Cara pakai</h2>
-      <ol>
-        <li>Klik satu titik sebagai <b>titik jemput</b> (hijau).</li>
-        <li>Klik satu atau lebih titik sebagai <b>tujuan</b>. Angka = urutan klik Anda.</li>
-        <li>Pilih cara menjalankan rute.</li>
-      </ol>
+      <section class="card">
+        <h2>Cara pakai</h2>
+        <ol class="steps">
+          <li>Klik satu titik sebagai <b>titik jemput</b>.</li>
+          <li>Klik satu atau lebih titik sebagai <b>tujuan</b>. Klik lagi untuk membatalkan.</li>
+          <li>Pilih cara menjalankan rute.</li>
+        </ol>
+        <div class="legend">
+          <span><i class="g"></i>Jemput</span>
+          <span><i class="a"></i>Tujuan</span>
+          <span><i class="w"></i>Lokasi</span>
+        </div>
+      </section>
       <p id="status" class="status">Pilih titik jemput dulu.</p>
       <div class="buttons">
         <button id="btn-order" disabled>Sesuai Urutan</button>
         <button id="btn-greedy" disabled>Otomatis (Greedy)</button>
         <button id="btn-compare" disabled>Bandingkan</button>
         <button id="btn-reset" class="ghost">Ulang</button>
+      </div>
+      <div class="sim">
+        <button id="btn-sim" disabled>🛵 Simulasi Kurir</button>
+        <label>Kecepatan
+          <select id="speed">
+            <option value="1">1x</option>
+            <option value="2" selected>2x</option>
+            <option value="4">4x</option>
+          </select>
+        </label>
       </div>
       <div id="result"></div>
     </aside>

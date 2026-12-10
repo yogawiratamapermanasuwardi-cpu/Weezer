@@ -20,16 +20,27 @@ EDGES.forEach(([a, b]) => {
     { color: "#8a99a6", weight: 2, opacity: 0.6 }).addTo(map);
 });
 
+// Ikon marker: bulat putih (biasa), hijau (jemput), oranye bernomor (tujuan)
+function pin(kind, text = "") {
+  return L.divIcon({
+    className: "",
+    html: `<div class="pin ${kind}">${text}</div>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14]
+  });
+}
+
 // Marker tiap lokasi
 Object.entries(NODES).forEach(([id, n]) => {
-  const m = L.circleMarker([n.lat, n.lng], { radius: 9, weight: 3 }).addTo(map);
-  m.bindTooltip(n.name);
+  const m = L.marker([n.lat, n.lng], { icon: pin("") }).addTo(map);
+  m.bindTooltip(n.name, { direction: "top", offset: [0, -14] });
   m.on("click", () => pick(id));
   markers[id] = m;
 });
 
 // ===== INTERAKSI =====
 function pick(id) {
+  resetSim();
   routeLayer.clearLayers();
   document.getElementById("result").innerHTML = "";
   if (start === null) { start = id; }
@@ -42,14 +53,10 @@ function pick(id) {
 function refresh() {
   Object.entries(markers).forEach(([id, m]) => {
     const isStart = id === start, idx = dests.indexOf(id);
-    m.setStyle({
-      color: isStart ? "#1b7f4c" : idx >= 0 ? "#e09f3e" : "#0f4c5c",
-      fillColor: isStart ? "#1b7f4c" : idx >= 0 ? "#e09f3e" : "#ffffff",
-      fillOpacity: isStart || idx >= 0 ? 1 : 0.9
-    });
+    m.setIcon(isStart ? pin("start", "▶") : idx >= 0 ? pin("dest", idx + 1) : pin(""));
     m.unbindTooltip();
     const label = NODES[id].name + (isStart ? " (jemput)" : idx >= 0 ? ` (tujuan ${idx + 1})` : "");
-    m.bindTooltip(label, { permanent: idx >= 0, direction: "top" });
+    m.bindTooltip(label, { permanent: idx >= 0 || isStart, direction: "top", offset: [0, -16] });
   });
   const ready = start !== null && dests.length > 0;
   ["btn-order", "btn-greedy", "btn-compare"].forEach(b => (document.getElementById(b).disabled = !ready));
@@ -88,6 +95,9 @@ const COLORS = ["#d1495b", "#2e86ab", "#7b4fa8", "#e09f3e", "#1b7f4c", "#444"];
 
 function show(mode) {
   const { legs, total } = plan(mode);
+  stopSim();
+  lastLegs = legs;
+  document.getElementById("btn-sim").disabled = false;
   routeLayer.clearLayers();
   const bounds = [];
   legs.forEach((leg, i) => {
@@ -106,6 +116,7 @@ function show(mode) {
 }
 
 function compare() {
+  resetSim();
   const a = plan("order"), b = plan("greedy");
   const diff = a.total - b.total;
   const verdict = Math.abs(diff) < 0.05 ? "Kedua cara menghasilkan jarak yang sama."
@@ -122,10 +133,101 @@ document.getElementById("btn-order").onclick = () => show("order");
 document.getElementById("btn-greedy").onclick = () => show("greedy");
 document.getElementById("btn-compare").onclick = compare;
 document.getElementById("btn-reset").onclick = () => {
+  resetSim();
   start = null; dests = []; routeLayer.clearLayers();
   document.getElementById("result").innerHTML = "";
   map.setView([-7.29, 112.76], 12);
   refresh();
 };
+
+// ===== SIMULASI KURIR =====
+// Marker kurir bergerak menyusuri simpul-simpul rute, berhenti sebentar di tiap tujuan.
+let lastLegs = null;   // hasil plan() terakhir yang ditampilkan
+let anim = null;       // id requestAnimationFrame
+let courier = null;    // marker kurir
+
+function stopSim() {
+  if (anim) cancelAnimationFrame(anim);
+  anim = null;
+}
+
+function resetSim() {
+  stopSim();
+  lastLegs = null;
+  courier = null;
+  document.getElementById("btn-sim").disabled = true;
+}
+
+function setStatus(text) {
+  document.getElementById("status").textContent = text;
+}
+
+function simulate() {
+  if (!lastLegs) return;
+  stopSim();
+  if (courier) routeLayer.removeLayer(courier);
+
+  // Pecah rute jadi ruas-ruas pendek antar simpul berurutan
+  const segs = [];
+  lastLegs.forEach((leg, li) => {
+    for (let i = 0; i < leg.path.length - 1; i++) {
+      const a = NODES[leg.path[i]], b = NODES[leg.path[i + 1]];
+      segs.push({ a, b, len: haversine(a, b) * ROAD_FACTOR, leg: li, arrive: i === leg.path.length - 2 });
+    }
+  });
+
+  const items = document.querySelectorAll("#result li");
+  items.forEach(li => li.classList.remove("done", "active"));
+
+  const kmPerSec = 2 * Number(document.getElementById("speed").value);
+  const origin = NODES[lastLegs[0].from];
+  courier = L.marker([origin.lat, origin.lng], {
+    icon: L.divIcon({ className: "courier", html: "🛵", iconSize: [34, 34], iconAnchor: [17, 17] }),
+    zIndexOffset: 1000
+  }).addTo(routeLayer);
+
+  let si = 0, d = 0, last = performance.now(), pauseUntil = 0, curLeg = -1;
+
+  function frame(now) {
+    const dt = (now - last) / 1000;
+    last = now;
+    if (now < pauseUntil) { anim = requestAnimationFrame(frame); return; }
+    d += dt * kmPerSec;
+
+    // maju ke ruas berikutnya jika ruas sekarang sudah habis
+    while (si < segs.length && d >= segs[si].len) {
+      const s = segs[si];
+      d -= s.len;
+      si++;
+      if (s.arrive) {                       // sampai di tujuan
+        courier.setLatLng([s.b.lat, s.b.lng]);
+        if (items[s.leg]) { items[s.leg].classList.remove("active"); items[s.leg].classList.add("done"); }
+        if (si >= segs.length) {
+          setStatus("Selesai: semua tujuan sudah dikunjungi.");
+          anim = null;
+          return;
+        }
+        setStatus(`Tiba di ${NODES[lastLegs[s.leg].to].name}`);
+        pauseUntil = now + 800;
+        d = 0;
+        anim = requestAnimationFrame(frame);
+        return;
+      }
+    }
+
+    const s = segs[si];
+    if (s.leg !== curLeg) {                  // mulai ruas baru
+      curLeg = s.leg;
+      if (items[curLeg]) items[curLeg].classList.add("active");
+      setStatus(`Menuju ${NODES[lastLegs[curLeg].to].name} (tujuan ${curLeg + 1} dari ${lastLegs.length})`);
+    }
+    const t = d / s.len;
+    courier.setLatLng([s.a.lat + (s.b.lat - s.a.lat) * t, s.a.lng + (s.b.lng - s.a.lng) * t]);
+    anim = requestAnimationFrame(frame);
+  }
+  anim = requestAnimationFrame(frame);
+}
+
+document.getElementById("btn-sim").onclick = simulate;
 
 refresh();
